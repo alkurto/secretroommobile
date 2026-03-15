@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Academy: Zero Delay</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: black;
+        }
+
+        #scene {
+            width: 100%;
+            height: 100%;
+            background-image: url('background.png'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            display: block;
+        }
+
+        /* Циферблат — МАКСИМАЛЬНАЯ ПОДГОНКА (Сдвиг влево и крупный шрифт) */
+        #clock-display {
+            position: absolute;
+            /* Точные координаты центра табло на фото (с учетом сдвига влево) */
+            bottom: 30.7%; 
+            right: 21.0%;  /* Значительно уменьшили (с 22.5 до 21.0), чтобы сдвинуть влево */
+            
+            /* Размеры самого черного экранчика */
+            width: 25.5%;    
+            height: 10%;    
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* Шрифт, максимально похожий на сегментные диоды */
+            font-family: 'Arial Narrow', sans-serif; 
+            color: #ff0000;
+            font-weight: 900;
+            
+            /* УВЕЛИЧЕННЫЙ РАЗМЕР ШРИФТА (с 5.5vw до 6.2vw) */
+            font-size: 6.2vw; 
+            
+            text-transform: uppercase;
+            
+            /* Эффект свечения диодов */
+            text-shadow: 0 0 10px rgba(255, 0, 0, 1), 0 0 20px rgba(255, 0, 0, 0.7);
+            
+            /* ТРАНСФОРМАЦИЯ ДЛЯ ПЕРСПЕКТИВЫ:
+               skewX(-7deg) — наклон под корпус часов
+               scaleX(0.8) — сжимаем буквы, чтобы 5 символов влезли по ширине
+               rotate(-1deg) — компенсация угла стола
+            */
+            transform: skewX(-7deg) scaleX(0.8) rotate(-1deg); 
+            
+            /* Сближаем символы, как на реальном ЖК-экране */
+            letter-spacing: -2px;
+            white-space: nowrap;
+            overflow: hidden;
+
+            /* Легкая прозрачность для смешивания с шумом картинки */
+            opacity: 0.95;
+            
+            /* Анимация легкого мерцания */
+            animation: pulse 0.1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.9; text-shadow: 0 0 10px rgba(255, 0, 0, 1); }
+            to { opacity: 1; text-shadow: 0 0 15px rgba(255, 0, 0, 1), 0 0 5px white; }
+        }
+
+        /* Черный экран для фраз */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            text-align: center;
+        }
+
+        .scary-text {
+            color: white;
+            text-transform: uppercase;
+            font-size: 4rem;
+            padding: 20px;
+        }
+
+        /* Стили шрифтов */
+        .font-style-0 { font-family: 'Courier New', monospace; color: #ff0000; letter-spacing: 5px; }
+        .font-style-1 { font-family: 'Times New Roman', serif; font-style: italic; }
+        .font-style-2 { font-family: 'Arial Black', sans-serif; letter-spacing: -3px; }
+        .font-style-3 { font-family: 'Impact', sans-serif; transform: scaleY(1.5); }
+        .font-style-4 { font-family: 'Verdana', sans-serif; text-shadow: 0 0 15px red; color: white; }
+
+    </style>
+</head>
+<body>
+
+    <div id="scene">
+        <div id="clock-display">88:88</div>
+    </div>
+
+    <div id="overlay">
+        <div id="message" class="scary-text"></div>
+    </div>
+
+    <script>
+        const clockDisplay = document.getElementById('clock-display');
+        const scene = document.getElementById('scene');
+        const overlay = document.getElementById('overlay');
+        const messageDisplay = document.getElementById('message');
+        
+        const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        
+        const phrases = [
+            "RUN",
+            "you shouldn't be here",
+            "it's not what you think",
+            "THE ACADEMY IS DANGEROUS",
+            "nz1Tay2nf13fpTGYTpzVfnQ+QGZIDdlMFZ/f9eF5mD9dj8PiAYC4UReMqSkQU9qHupRxUCfnlC5B16pnuGjifg==",
+            "I'm sorry"
+        ];
+
+        // 1. ПОДГОНКА ЦИФР ПОД ЦИФЕРБЛАТ
+        setInterval(() => {
+            let res = "";
+            for (let i = 0; i < 4; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+                // Д двоеточие строго на 2-й позиции
+                if (i === 1) res += ":"; 
+            }
+            clockDisplay.innerText = res;
+        }, 120);
+
+        // 2. СТИЛИЗАЦИЯ ДЛИННЫХ КОДОВ (для Base64)
+        function showScaryEvent() {
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            const randomStyle = "font-style-" + Math.floor(Math.random() * 5);
+
+            messageDisplay.innerText = randomPhrase;
+            
+            // Если фраза очень длинная (как 5-я фраза), уменьшаем шрифт еще сильнее
+            if (randomPhrase.length > 50) {
+                messageDisplay.style.fontSize = "1.8rem";
+                messageDisplay.style.wordWrap = "break-word";
+            } else {
+                messageDisplay.style.fontSize = ""; 
+                messageDisplay.style.wordWrap = "";
+            }
+
+            messageDisplay.className = "scary-text " + randomStyle;
+
+            scene.style.display = "none";
+            overlay.style.display = "flex";
+
+            setTimeout(() => {
+                overlay.style.display = "none";
+                scene.style.display = "block";
+            }, 5000);
+        }
+
+        // События
+        setInterval(showScaryEvent, 60000); // Раз в минуту
+        setTimeout(showScaryEvent, 5000); // Первый запуск через 5 сек
+
+    </script>
+</body>
+</html>
